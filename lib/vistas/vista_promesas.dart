@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import '../providers/promesa_provider.dart';
 import 'vista_crear_promesa.dart';
 import '../modelos/promesa.dart';
@@ -10,8 +12,48 @@ import 'vista_papelera.dart';
 import 'vista_estadisticas.dart';
 import 'vista_configuracion.dart';
 
-class VistaPromesas extends StatelessWidget {
+class VistaPromesas extends StatefulWidget {
   const VistaPromesas({super.key});
+
+  @override
+  State<VistaPromesas> createState() => _VistaPromesasState();
+}
+
+class _VistaPromesasState extends State<VistaPromesas> {
+  final CustomPopupMenuController _controller = CustomPopupMenuController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revisarSiMostrarGuia();
+    });
+  }
+
+  Future<void> _revisarSiMostrarGuia() async {
+    final prefs = await SharedPreferences.getInstance();
+    final mostrarGuia = prefs.getBool('mostrarGuiaPromesa') ?? false;
+
+    if (mounted && mostrarGuia && context.read<PromesaProvider>().promesas.isEmpty) {
+      await Future.delayed(const Duration(milliseconds: 800));
+      _controller.showMenu();
+      await prefs.setBool('mostrarGuiaPromesa', false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _navegarACrearPromesa() {
+    _controller.hideMenu();
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const VistaCrearPromesa()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,31 +64,17 @@ class VistaPromesas extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.bar_chart_outlined),
             tooltip: 'Estadísticas',
-            // ONPRESSED CORREGIDO
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => const VistaEstadisticas()),
-              );
-            },
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const VistaEstadisticas())),
           ),
           IconButton(
             icon: const Icon(Icons.delete_sweep_outlined),
             tooltip: 'Papelera',
-            // ONPRESSED CORREGIDO
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => const VistaPapelera()),
-              );
-            },
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const VistaPapelera())),
           ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: 'Configuración',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => const VistaConfiguracion()),
-              );
-            },
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const VistaConfiguracion())),
           ),
         ],
       ),
@@ -55,30 +83,48 @@ class VistaPromesas extends StatelessWidget {
           if (provider.cargando) {
             return const Center(child: CircularProgressIndicator());
           }
-
           if (provider.promesas.isEmpty) {
             return _buildVistaVacia(context);
           }
-
           return ListView.builder(
             padding: const EdgeInsets.all(8.0),
             itemCount: provider.promesas.length,
             itemBuilder: (context, index) {
-              final promesa = provider.promesas[index];
-              return _buildTarjetaPromesa(context, promesa);
+              return _buildTarjetaPromesa(context, provider.promesas[index]);
             },
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const VistaCrearPromesa()),
-          );
-        },
-        tooltip: 'Nueva Promesa',
-        child: const Icon(Icons.add),
+      floatingActionButton: CustomPopupMenu(
+        controller: _controller,
+        menuBuilder: () => _buildPopupWidget(),
+        // --- LA CORRECCIÓN FINAL ---
+        pressType: PressType.longPress,
+        barrierColor: Colors.black.withOpacity(0.6),
+        child: FloatingActionButton(
+          onPressed: _navegarACrearPromesa,
+          tooltip: 'Nueva Promesa',
+          child: const Icon(Icons.add),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPopupWidget() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        color: Colors.blueGrey.shade800,
+        child: const Text(
+          '¡Tu viaje empieza aquí!\nToca el botón "+" para crear tu primera promesa.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       ),
     );
   }
@@ -116,7 +162,7 @@ class VistaPromesas extends StatelessWidget {
                   'Quedan: ${diasRestantes + 1} días',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: TemaApp.dorado.withAlpha(230), // Corrección de deprecated
+                        color: TemaApp.dorado.withAlpha(230),
                       ),
                 ),
             ],

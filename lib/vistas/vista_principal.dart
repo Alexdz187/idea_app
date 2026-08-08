@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'vista_promesas.dart';
 import 'vista_objetivos.dart';
 import 'vista_diario.dart';
-import '../providers/promesa_provider.dart';
-import '../providers/objetivo_provider.dart';
-import '../providers/diario_provider.dart';
 
 class VistaPrincipal extends StatefulWidget {
   const VistaPrincipal({super.key});
@@ -64,7 +60,8 @@ class _VistaPrincipalState extends State<VistaPrincipal> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.arrow_downward, color: Colors.white, size: 30),
+                  const Icon(Icons.arrow_downward,
+                      color: Colors.white, size: 30),
                   const SizedBox(height: 10),
                   const Text(
                     '¡Genial! Un buen primer paso es crear una promesa basada en lo que escribiste.',
@@ -75,13 +72,17 @@ class _VistaPrincipalState extends State<VistaPrincipal> {
                   Text(
                     '"$razon"',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white70, fontStyle: FontStyle.italic),
+                    style: const TextStyle(
+                        color: Colors.white70, fontStyle: FontStyle.italic),
                   ),
                   const SizedBox(height: 10),
                   const Text(
                     'Toca aquí para cerrar y luego en el botón "+" para empezar.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -94,7 +95,6 @@ class _VistaPrincipalState extends State<VistaPrincipal> {
     // Insertamos el overlay en la pantalla
     Overlay.of(context).insert(overlayEntry);
   }
-
 
   @override
   void dispose() {
@@ -114,40 +114,33 @@ class _VistaPrincipalState extends State<VistaPrincipal> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (context) => PromesaProvider()),
-        ChangeNotifierProvider(create: (context) => ObjetivoProvider()),
-        ChangeNotifierProvider(create: (context) => DiarioProvider()),
-      ],
-      child: Scaffold(
-        body: PageView(
-          controller: _pageController,
-          onPageChanged: _onPageChanged,
-          children: const <Widget>[
-            VistaPromesas(),
-            VistaObjetivos(),
-            VistaDiario(),
-          ],
-        ),
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: _paginaActual,
-          onTap: _onBottomNavTapped,
-          items: const <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Icon(Icons.list_alt),
-              label: 'Promesas',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.track_changes),
-              label: 'Objetivos',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.book),
-              label: 'Diario',
-            ),
-          ],
-        ),
+    return Scaffold(
+      body: PageView(
+        controller: _pageController,
+        onPageChanged: _onPageChanged,
+        children: const <Widget>[
+          VistaPromesas(),
+          VistaObjetivos(),
+          VistaDiario(),
+        ],
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _paginaActual,
+        onTap: _onBottomNavTapped,
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.list_alt),
+            label: 'Promesas',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.track_changes),
+            label: 'Objetivos',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.book),
+            label: 'Diario',
+          ),
+        ],
       ),
     );
   }

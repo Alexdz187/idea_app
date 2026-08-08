@@ -5,18 +5,17 @@ import '../vista_principal.dart';
 class VistaApoyo extends StatelessWidget {
   const VistaApoyo({super.key});
 
-  // Esta es la función que soluciona el problema de navegación
   Future<void> _finalizarOnboarding(BuildContext context) async {
-    // 1. Guardamos la preferencia para que no vuelva a ver el onboarding.
     final prefs = await SharedPreferences.getInstance();
+    // 1. Guardamos que el onboarding se ha completado
     await prefs.setBool('haVistoOnboarding', true);
+    // 2. ACTIVAMOS LA BANDERA PARA MOSTRAR LA GUÍA ANIMADA
+    await prefs.setBool('mostrarGuiaPromesa', true);
 
-    // 2. Navegamos a la pantalla principal y eliminamos todas las rutas anteriores.
-    // Esto evita que el botón de "atrás" aparezca.
     if (context.mounted) {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (context) => const VistaPrincipal()),
-        (Route<dynamic> route) => false, // Este predicado elimina todo lo anterior.
+        (Route<dynamic> route) => false,
       );
     }
   }
@@ -57,7 +56,6 @@ class VistaApoyo extends StatelessWidget {
               ),
               const Spacer(),
               ElevatedButton(
-                // Al pulsar el botón, llamamos a la nueva función de navegación
                 onPressed: () => _finalizarOnboarding(context),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),

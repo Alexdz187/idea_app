@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'vista_apoyo.dart';
 
 class VistaCuestionario extends StatefulWidget {
@@ -47,19 +46,12 @@ class _VistaCuestionarioState extends State<VistaCuestionario> {
     });
   }
 
-  // Guardar la razón "Otro" y navegar
-  Future<void> _continuar() async {
-    if (_otroSeleccionado && _otroController.text.isNotEmpty) {
-      final prefs = await SharedPreferences.getInstance();
-      // Guardamos la razón personalizada para usarla después
-      await prefs.setString('onboarding_razon_otro', _otroController.text);
-    }
-    
-    if (mounted) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (context) => const VistaApoyo()),
-      );
-    }
+  // --- ÚNICO CAMBIO REALIZADO: SIMPLIFICACIÓN ---
+  // Ya no necesitamos guardar la razón "Otro", solo navegar.
+  void _continuar() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => const VistaApoyo()),
+    );
   }
 
   @override
@@ -70,7 +62,6 @@ class _VistaCuestionarioState extends State<VistaCuestionario> {
 
   @override
   Widget build(BuildContext context) {
-    // El botón se activa si hay al menos una opción marcada o si "Otro" está marcado
     final bool puedeContinuar = _indicesSeleccionados.isNotEmpty || _otroSeleccionado;
 
     return Scaffold(
@@ -94,7 +85,6 @@ class _VistaCuestionarioState extends State<VistaCuestionario> {
               style: TextStyle(fontSize: 15, color: Colors.grey),
             ),
             const SizedBox(height: 20),
-            // Generamos la lista de Checkboxes
             ListView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -107,13 +97,11 @@ class _VistaCuestionarioState extends State<VistaCuestionario> {
                 );
               },
             ),
-            // Checkbox para la opción "Otro"
             CheckboxListTile(
               title: const Text('Otro...'),
               value: _otroSeleccionado,
               onChanged: _onOtroSeleccionado,
             ),
-            // Campo de texto que aparece si "Otro" está seleccionado
             if (_otroSeleccionado)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -126,7 +114,7 @@ class _VistaCuestionarioState extends State<VistaCuestionario> {
                   autofocus: true,
                 ),
               ),
-            const SizedBox(height: 80), // Espacio para el botón flotante
+            const SizedBox(height: 80),
           ],
         ),
       ),
